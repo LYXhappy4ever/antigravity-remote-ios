@@ -9,8 +9,10 @@ targets:
     platform: iOS
     sources:
       - path: Sources
+      - path: Assets.xcassets
     settings:
       base:
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         PRODUCT_BUNDLE_IDENTIFIER: com.yan.antigravity.remote
         PRODUCT_NAME: AntigravityRemote
         MARKETING_VERSION: "1.0.0"
@@ -27,6 +29,7 @@ targets:
     info:
       path: Info.plist
       properties:
+        NSLocalNetworkUsageDescription: "用于连接同一局域网下的电脑端 Antigravity 服务"
         NSAppTransportSecurity:
           NSAllowsArbitraryLoads: true
         UISupportedInterfaceOrientations:

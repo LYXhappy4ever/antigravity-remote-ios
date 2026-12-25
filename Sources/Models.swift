@@ -126,6 +126,7 @@ class RemoteStore: ObservableObject {
             }
         } catch {
             self.connected = false
+            self.errorBanner = error.localizedDescription
         }
     }
 

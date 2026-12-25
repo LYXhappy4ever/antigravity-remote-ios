@@ -159,10 +159,19 @@ struct ChatView: View {
             ScrollView {
                 LazyVStack(spacing: 14) {
                     if store.messages.isEmpty {
-                        Text(store.connected ? "当前未打开对话，右滑或点左上角菜单切换" : "正在连接电脑端 Antigravity...")
-                            .font(.system(size: 14))
-                            .foregroundColor(.secondary)
-                            .padding(.top, 60)
+                        VStack(spacing: 8) {
+                            Text(store.connected ? "当前未打开对话，右滑或点左上角菜单切换" : "正在连接电脑端 Antigravity...")
+                                .font(.system(size: 14))
+                                .foregroundColor(.secondary)
+                            if !store.connected, let err = store.errorBanner {
+                                Text(err)
+                                    .font(.system(size: 12))
+                                    .foregroundColor(.red)
+                                    .multilineTextAlignment(.center)
+                                    .padding(.horizontal, 24)
+                            }
+                        }
+                        .padding(.top, 60)
                     } else {
                         ForEach(store.messages) { msg in
                             messageRow(msg)

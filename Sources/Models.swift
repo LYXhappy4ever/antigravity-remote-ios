@@ -55,9 +55,14 @@ struct SelectedImageItem: Identifiable {
     }
 }
 
+struct QuotaResponse: Codable {
+    let ok: Bool
+    let text: String?
+}
+
 @MainActor
 class RemoteStore: ObservableObject {
-    @AppStorage("ag_server_url") var serverURL: String = "http://192.168.31.245:3000"
+    @AppStorage("ag_server_url") var serverURL: String = "http://192.168.1.100:3000"
     @AppStorage("ag_interrupt") var interruptMode: Bool = false
     @AppStorage("ag_theme") var themeMode: String = "auto" // auto, light, dark
 
@@ -221,5 +226,16 @@ class RemoteStore: ObservableObject {
         req.httpBody = try? JSONSerialization.data(withJSONObject: ["text": text])
         _ = try? await URLSession.shared.data(for: req)
         await refresh()
+    }
+
+    func fetchQuota() async -> String {
+        guard let url = endpoint("/api/quota") else { return "服务器地址无效" }
+        do {
+            let (data, _) = try await URLSession.shared.data(from: url)
+            let res = try JSONDecoder().decode(QuotaResponse.self, from: data)
+            return (res.text?.isEmpty == false) ? res.text! : "暂时未能读取到额度信息"
+        } catch {
+            return "查询失败：\(error.localizedDescription)"
+        }
     }
 }

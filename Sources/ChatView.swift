@@ -9,6 +9,8 @@ struct ChatView: View {
     @State private var optionItems: [OptionItem] = []
     @State private var pickerItems: [PhotosPickerItem] = []
     @State private var copiedId: String?
+    @State private var showQuota = false
+    @State private var quotaText = ""
 
     @FocusState private var inputFocused: Bool
 
@@ -45,6 +47,7 @@ struct ChatView: View {
         .onAppear { store.startPolling() }
         .onDisappear { store.stopPolling() }
         .sheet(isPresented: $showSettings) { settingsSheet }
+        .sheet(isPresented: $showQuota) { quotaSheet }
         .sheet(item: Binding(
             get: { optionSheetType.map { OptionSheetWrapper(type: $0) } },
             set: { optionSheetType = $0?.type }
@@ -427,15 +430,9 @@ struct ChatView: View {
         NavigationView {
             Form {
                 Section("服务器连接地址") {
-                    TextField("http://192.168.31.245:3000", text: $store.serverURL)
+                    TextField("http://192.168.1.100:3000", text: $store.serverURL)
                         .keyboardType(.URL)
                         .autocapitalization(.none)
-                    Button("家里 Wi-Fi (192.168.31.245)") {
-                        store.serverURL = "http://192.168.31.245:3000"
-                    }
-                    Button("外出 Tailscale (100.112.248.31)") {
-                        store.serverURL = "http://100.112.248.31:3000"
-                    }
                 }
                 Section("外观与交互") {
                     Picker("外观主题", selection: $store.themeMode) {
@@ -472,6 +469,15 @@ struct ChatView: View {
                         }
                         .disabled(item.disabled ?? false)
                     }
+                    if type == "model" {
+                        Button("📊 查看额度剩余量") {
+                            optionSheetType = nil
+                            quotaText = "正在查询最新额度..."
+                            showQuota = true
+                            Task { quotaText = await store.fetchQuota() }
+                        }
+                        .foregroundColor(.blue)
+                    }
                 }
             }
             .navigationTitle(type == "mode" ? "切换权限模式" : "切换 AI 模型")
@@ -479,6 +485,23 @@ struct ChatView: View {
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("关闭") { optionSheetType = nil }
+                }
+            }
+        }
+    }
+    private var quotaSheet: some View {
+        NavigationView {
+            ScrollView {
+                Text(quotaText)
+                    .font(.system(size: 15))
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding()
+            }
+            .navigationTitle("模型额度剩余量")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("关闭") { showQuota = false }
                 }
             }
         }
